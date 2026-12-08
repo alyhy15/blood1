@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وين يوصل دمك؟</title>
+<meta name="claude:search" content="تجربة توعوية تفاعلية عن التبرع بالدم من عدة شاشات: كيس نقل دم معلّق يقطّر في يد مريض فيرجع نبضه، ثم اختيار فصيلة الدم، ثم شبكة أنابيب ينزل فيها الدم إلى المرضى المتوافقين، ثم انفصال الكيس إلى كريات حمراء وبلازما وصفائح. خلفية متحركة لكريات دم شفافة وألوان أحمر داكن.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: مؤثر وصادق، جمل قصيرة
+   IDEA: رحلة كيس دم في غرفة نقل دم حقيقية
+   PICTURE: سقاية دم تقطّر في يد، أنابيب ينزل فيها الدم للمرضى، كريات دم تسبح في الخلفية
+   COLOUR/TYPE: ليل أحمر داكن، أحمر دم، جلد دافئ، أخضر شاشة النبض؛ IBM Plex Sans Arabic
+   LAYOUT: شاشات كاملة، كل شاشة بروحها وتنتقل بحركة */
+:root{color-scheme:dark;--bg:#160205;--card:rgba(60,8,18,.72);--ink:#fff;--soft:#f5c6cf;--red:#d3102f;--hot:#ff3b5c;--plasma:#f2c14e;--ecg:#5dffb0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+[hidden]{display:none!important}
+bdi{display:inline-block;direction:ltr;unicode-bidi:isolate-override;font-weight:700;white-space:nowrap}
+button,a.btn{font:inherit;font-size:17px;min-height:50px;padding:10px 26px;border-radius:999px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.pri{background:var(--red)!important;border-color:var(--red)!important;font-weight:700;box-shadow:0 8px 30px rgba(211,16,47,.5)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
+h1{font-size:clamp(27px,7vw,40px);line-height:1.2;margin:0;text-wrap:balance;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacity:.75}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bgc" style="position:fixed;inset:0;width:100%;height:100%;z-index:0" aria-hidden="true"></canvas>
+<div style="position:fixed;inset:0;z-index:0;background:radial-gradient(90% 60% at 50% 30%,rgba(120,10,30,.25),rgba(10,0,3,.75) 80%)"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="blood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3183a"/><stop offset=".55" stop-color="#a3081f"/><stop offset="1" stop-color="#5e0312"/></linearGradient>
+  <linearGradient id="gloss" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".18" stop-color="#fff" stop-opacity=".38"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/><stop offset=".93" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b896"/><stop offset=".55" stop-color="#d39a76"/><stop offset="1" stop-color="#a86a4c"/></linearGradient>
+  <linearGradient id="pole" x1="0" x2="1"><stop offset="0" stop-color="#6c7480"/><stop offset=".5" stop-color="#e3e7ec"/><stop offset="1" stop-color="#5a616b"/></linearGradient>
+  <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".3" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#ff3b5c" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b5c" stop-opacity="0"/></radialGradient>
+  <path id="bagshape" d="M-48 0h96q14 0 14 14v104q0 22-22 22h-80q-22 0-22-22V14q0-14 14-14Z"/>
+  <clipPath id="bagclip"><use href="#bagshape"/></clipPath>
+  <g id="bag">
+    <use href="#bagshape" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.6)" stroke-width="3"/>
+    <path d="M-30-14h60l-8 14h-44Z" fill="rgba(255,255,255,.35)"/>
+    <circle cy="-20" r="7" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3"/>
+  </g>
+  <path id="wave" d="M-160 6q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V200h-320Z" fill="url(#blood)"/>
+</defs>
+</svg>
+
+<style>
+.scr{position:fixed;inset:0;z-index:1;overflow-y:auto;opacity:0;transform:translateX(-30%) scale(.96);pointer-events:none;visibility:hidden;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .6s,visibility 0s .7s}
+.scr.cur{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.scr.past{transform:translateX(30%) scale(.96)}
+.in{min-height:100%;max-width:540px;margin:0 auto;padding:68px 18px 56px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.back{position:fixed;top:12px;inset-inline-start:12px;z-index:3;border:0;min-height:44px;padding:6px 12px;background:rgba(0,0,0,.35);color:var(--soft);font-size:15px}
+.wave{animation:wave 3s linear infinite}@keyframes wave{to{transform:translateX(-80px)}}
+.dots{display:flex;gap:8px;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:3}
+.dots i{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.3);transition:width .4s,background .4s}
+.dots i.on{width:24px;background:var(--hot)}
+</style>
+<button class="back" id="back" hidden>→ رجوع</button>
+<div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+
+<style>
+.iv{width:min(100%,400px);height:min(60vh,520px);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.iv svg{width:100%;height:100%;overflow:visible}
+.iv svg text,.net svg text{direction:ltr;unicode-bidi:bidi-override}
+.tap{transform-box:fill-box;transform-origin:center;animation:tap 1.6s ease-out infinite}
+@keyframes tap{0%{opacity:.8;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+.iv.go .tap{display:none}
+.drip{opacity:0}
+.iv.go .drip{animation:drip 1.1s cubic-bezier(.55,0,1,.45) infinite}
+.iv.go .drip.d2{animation-delay:.55s}
+@keyframes drip{0%{transform:translateY(0) scaleY(.6);opacity:0}10%{opacity:1}80%{transform:translateY(38px) scaleY(1.1);opacity:1}100%{transform:translateY(42px);opacity:0}}
+#ivlvl{transition:transform 14s linear}
+.iv.go #ivlvl{transform:translateY(52px)!important}
+.hb{transition:opacity 1.2s}.iv.alive .hb{opacity:.75}
+.ecg1{stroke:var(--ecg);stroke-width:2.5;fill:none;stroke-dasharray:60 240;filter:drop-shadow(0 0 4px var(--ecg));opacity:0}
+.iv.alive .ecg1{opacity:1;animation:ecg1 1.5s linear infinite}
+.iv.alive .flat1{opacity:0}
+@keyframes ecg1{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+.bpm{font:700 15px "IBM Plex Sans Arabic",sans-serif;fill:#ff6b6b;transition:fill .8s}
+.iv.alive .bpm{fill:var(--ecg)}
+.flowhl{stroke:#fff;stroke-opacity:.55;stroke-width:1.6;fill:none;stroke-dasharray:4 26;opacity:0}
+.iv.alive .flowhl{opacity:1;animation:hl 1s linear infinite}
+@keyframes hl{to{stroke-dashoffset:-30}}
+.s1t{min-height:120px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.s1t .later{opacity:0;transform:translateY(10px);transition:opacity .8s,transform .8s}
+.s1t.show .later{opacity:1;transform:none}
+</style>
+<section class="scr" id="s0"><div class="in">
+  <div class="iv" id="iv" role="button" tabindex="0" aria-label="اضغط على كيس الدم لبدء النقل">
+  <svg viewBox="0 0 360 560" dir="ltr">
+    <rect x="258" y="0" width="7" height="330" rx="3" fill="url(#pole)"/>
+    <path d="M216 22h62" stroke="url(#pole)" stroke-width="5" stroke-linecap="round"/>
+    <g transform="translate(248 46) scale(.82)">
+      <circle class="tap" r="90" cy="70" fill="none" stroke="#fff" stroke-width="3"/>
+      <use href="#bag"/>
+      <g clip-path="url(#bagclip)"><g id="ivlvl" style="transform:translateY(18px)"><use href="#wave" class="wave"/></g></g>
+      <use href="#bagshape" fill="url(#gloss)"/>
+      <text x="0" y="62" text-anchor="middle" style="font:700 20px 'IBM Plex Sans Arabic',sans-serif;fill:#fff">450 ml</text>
+      <text x="0" y="88" text-anchor="middle" style="font:600 13px 'IBM Plex Sans Arabic',sans-serif;fill:#fff;opacity:.8">WHOLE BLOOD</text>
+    </g>
+    <rect x="244" y="161" width="8" height="12" fill="rgba(255,255,255,.55)"/>
+    <rect x="236" y="172" width="24" height="56" rx="8" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+    <rect x="238" y="212" width="20" height="14" rx="5" fill="#a3081f" opacity=".9"/>
+    <path class="drip" d="M248 178c0 0-4 6-4 9a4 4 0 0 0 8 0c0-3-4-9-4-9Z" fill="#e3183a"/>
+    <path class="drip d2" d="M248 178c0 0-4 6-4 9a4 4 0 0 0 8 0c0-3-4-9-4-9Z" fill="#e3183a"/>
+    <rect x="236" y="172" width="24" height="56" rx="8" fill="url(#glass)" opacity=".7"/>
+    <path id="ivtube" d="M248 228C248 360 168 330 166 470" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="9" stroke-linecap="round"/>
+    <path id="ivblood" d="M248 228C248 360 168 330 166 470" fill="none" stroke="#c40a26" stroke-width="5" stroke-linecap="round"/>
+    <path class="flowhl" d="M248 228C248 360 168 330 166 470"/>
+    <rect x="236" y="300" width="22" height="12" rx="3" fill="#dfe3e8" transform="rotate(-30 247 306)" opacity=".85"/>
+    <g>
+      <path d="M362 452C300 450 240 456 196 464L192 528C240 534 300 538 362 540Z" fill="url(#skin)"/>
+      <path d="M200 462C170 454 142 454 124 460L120 524C146 534 176 534 198 528Z" fill="url(#skin)"/>
+      <rect x="62" y="461" width="74" height="15" rx="7.5" fill="url(#skin)"/>
+      <rect x="52" y="476" width="84" height="15" rx="7.5" fill="url(#skin)"/>
+      <rect x="58" y="491" width="78" height="15" rx="7.5" fill="url(#skin)"/>
+      <rect x="72" y="506" width="64" height="14" rx="7" fill="url(#skin)"/>
+      <path d="M182 522C168 546 138 556 112 552C104 546 110 536 122 534C142 530 156 520 164 510Z" fill="url(#skin)"/>
+      <path d="M62 476h70M52 491h80M58 506h76" stroke="#8a5238" stroke-opacity=".35" stroke-width="1.2"/>
+      <path d="M200 488C230 492 270 486 330 492M176 470C190 480 200 500 196 512" stroke="#6d7fa6" stroke-opacity=".4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse class="hb" cx="168" cy="490" rx="90" ry="40" fill="url(#glow)" opacity="0"/>
+      <rect x="146" y="462" width="44" height="22" rx="3" fill="rgba(255,255,255,.8)" transform="rotate(-8 168 473)"/>
+      <rect x="160" y="466" width="14" height="10" rx="2" fill="#f2c14e" transform="rotate(-8 168 473)"/>
+    </g>
+    <g transform="translate(10 18)">
+      <rect width="150" height="78" rx="12" fill="rgba(0,0,0,.55)" stroke="rgba(255,255,255,.15)"/>
+      <text x="12" y="22" style="font:600 12px 'IBM Plex Sans Arabic',sans-serif;fill:#aaa">PULSE</text>
+      <text class="bpm" x="138" y="22" text-anchor="end" id="bpm">--</text>
+      <path class="flat1" d="M10 52h130" stroke="#ff6b6b" stroke-width="2" opacity=".7"/>
+      <path class="ecg1" d="M10 52h28l5-8l5 16l6-36l7 40l5-12h14l5-8l5 16l6-36l7 40l5-12h32"/>
+    </g>
+  </svg>
+  </div>
+  <div class="s1t" id="s1t">
+    <p id="s1p" style="font-weight:700;font-size:19px">اضغط على كيس الدم</p>
+    <h1 class="later">قطرة منك… رجّعت النبض لغيرك</h1>
+    <p class="later soft">كيس تبرعك حوالي 450 مل، ويقدر يفرق في حياة مريض ينتظره.</p>
+    <button class="later pri" id="b0">كمّل ←</button>
+  </div>
+</div></section>
+
+<style>
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 12px;width:100%;max-width:360px;padding:10px 6px}
+.chip{justify-self:center;width:64px;height:64px;padding:0;min-height:0;border-radius:0 50% 50% 50%;transform:rotate(45deg);background:radial-gradient(circle at 35% 35%,rgba(255,90,116,.35),rgba(60,8,18,.85));border:2px solid rgba(255,255,255,.3);transition:background .3s,border-color .3s,box-shadow .3s,transform .3s}
+.chip span{display:block;transform:rotate(-45deg);font-weight:700;font-size:18px;direction:ltr}
+.chip:hover{transform:rotate(45deg) scale(1.06)}
+.chip[aria-pressed=true]{background:radial-gradient(circle at 35% 35%,#ff5a74,#a3081f);border-color:#fff;box-shadow:0 0 26px rgba(255,59,92,.7)}
+.sm .chip{width:44px;height:44px}.sm .chip span{font-size:14px}.sm{gap:14px 8px;max-width:300px}
+</style>
+<section class="scr" id="s1"><div class="in">
+  <h1>تعرف فصيلة دمك؟</h1>
+  <p class="soft">اختر فصيلتك، وشوف دمك لمين ممكن يوصل.</p>
+  <div class="chips" id="chips1"></div>
+  <button id="b-dk">ما أعرفها، خلني أجرّب</button>
+</div></section>
+
+<style>
+.net{width:min(100%,420px);aspect-ratio:400/540}
+.net svg{width:100%;height:100%;overflow:visible}
+.tb{fill:none;stroke:rgba(255,255,255,.16);stroke-width:8;stroke-linecap:round}
+.lq{fill:none;stroke:#c40a26;stroke-width:5;stroke-linecap:round}
+.hl{fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:1.5;stroke-dasharray:4 24;animation:hl 1s linear infinite}
+.pt .fig{fill:#4b3a3e;transition:fill .7s}
+.pt .lab{fill:rgba(255,255,255,.45);font:700 17px "IBM Plex Sans Arabic",sans-serif;transition:fill .7s;direction:ltr;unicode-bidi:bidi-override}
+.pt .flat{stroke:#ff6b6b;stroke-opacity:.5;stroke-width:1.6;fill:none}
+.pt .beat{stroke:var(--ecg);stroke-width:2;fill:none;opacity:0;stroke-dasharray:30 130;filter:drop-shadow(0 0 3px var(--ecg))}
+.pt.on .fig{fill:#f0cfc0}.pt.on .lab{fill:#fff}.pt.on .flat{opacity:0}
+.pt.on .beat{opacity:1;animation:ecg2 1.4s linear infinite}
+@keyframes ecg2{from{stroke-dashoffset:160}to{stroke-dashoffset:0}}
+.pt.off{opacity:.4;transition:opacity .7s}
+.res{min-height:96px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.big{font-size:clamp(20px,5.4vw,26px);font-weight:700;line-height:1.35;text-wrap:balance}
+</style>
+<section class="scr" id="s2"><div class="in">
+  <div class="chips sm" id="chips2"></div>
+  <div class="net"><svg id="net" viewBox="0 0 400 540" dir="ltr" role="img" aria-label="كيس دم موصول بأنابيب إلى ثمانية مرضى"></svg></div>
+  <div class="res" id="res" aria-live="polite"></div>
+  <button class="pri" id="b2" hidden>وش يصير لكيسك؟ ←</button>
+  <p class="note">التوافق المعروض لنقل كريات الدم الحمراء · المرضى هنا للتوضيح</p>
+</div></section>
+
+<style>
+.bag2{position:relative;width:120px;height:190px;border-radius:16px 16px 28px 28px;border:3px solid rgba(255,255,255,.6);overflow:hidden;display:flex;flex-direction:column;background:rgba(255,255,255,.05);flex:none}
+.bag2::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 15%,rgba(255,255,255,.3) 22%,transparent 32%)}
+.bag2 i{display:block;flex:1 1 0;background:#a3081f;transition:flex-grow 2.2s cubic-bezier(.4,0,.2,1),background-color 2.2s}
+.bag2.sep .pl{flex-grow:11;background:var(--plasma)}.bag2.sep .bf{flex-grow:1.2;background:#f4e7d4}.bag2.sep .rc{flex-grow:8;background:#8e0619}
+.parts{display:grid;gap:10px;width:100%}
+.part{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;text-align:start;background:var(--card);backdrop-filter:blur(8px);border-radius:16px;padding:12px 16px;opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.part.in2{opacity:1;transform:none}
+.part b{font-size:17px}.part p{font-size:15px;color:var(--soft)}
+.sw{width:18px;height:18px;border-radius:50%;margin-top:5px}
+.three{font-size:clamp(22px,6vw,32px);font-weight:700;line-height:1.3;opacity:0;transition:opacity .8s}.three.in2{opacity:1}
+</style>
+<section class="scr" id="s3"><div class="in">
+  <h1>وش يصير لكيسك بعد التبرع؟</h1>
+  <p class="soft">في المختبر يتفصل الكيس لثلاث مكونات، وكل مكون يروح لمريض مختلف.</p>
+  <div class="bag2" id="bag2"><i class="pl"></i><i class="bf"></i><i class="rc"></i></div>
+  <div class="parts">
+    <div class="part"><span class="sw" style="background:#c40a26"></span><div><b>كريات الدم الحمراء</b><p>لمرضى فقر الدم والثلاسيميا، والنزيف، والعمليات الجراحية.</p></div></div>
+    <div class="part"><span class="sw" style="background:var(--plasma)"></span><div><b>البلازما</b><p>لمرضى الحروق والإصابات الكبيرة، واضطرابات تخثر الدم.</p></div></div>
+    <div class="part"><span class="sw" style="background:#f4e7d4"></span><div><b>الصفائح الدموية</b><p>لمرضى السرطان أثناء العلاج الكيميائي، ومرضى نقص الصفائح.</p></div></div>
+  </div>
+  <p class="three" id="three">تبرع واحد منك ممكن يساعد لين ٣ مرضى</p>
+  <div class="row" id="acts3"></div>
+  <p class="note">حملة نتكافل 24 للتبرع بالدم · نسخة تجريبية، المحتوى يراجعه الفريق الطبي</p>
+</div></section>
+
+<script>
+{
+const T=['O-','O+','A-','A+','B-','B+','AB-','AB+'];
+const G={'O-':T,'O+':['O+','A+','B+','AB+'],'A-':['A-','A+','AB-','AB+'],'A+':['A+','AB+'],'B-':['B-','B+','AB-','AB+'],'B+':['B+','AB+'],'AB-':['AB-','AB+'],'AB+':['AB+']};
+const MSG={'O-':'أنت متبرع للجميع. دمك ينفع أي مريض، وخصوصًا في الطوارئ.','AB+':'تبرعك يوصل لفصيلتك، لكنك تستقبل من كل الفصائل.'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const b=t=>`<bdi dir="ltr">${t}</bdi>`;
+const reach=n=>n===8?'يقدر يوصل لكل المرضى الثمانية':n===1?'يقدر يوصل لمريض واحد من الثمانية':n===2?'يقدر يوصل لمريضين من الثمانية':`يقدر يوصل لـ ${n} مرضى من الثمانية`;
+const recv=t=>T.filter(d=>G[d].includes(t));
+let cur=null,page=0,runId=0;
+
+/* ---------- background: drifting red blood cells ---------- */
+const cv=$('bgc'),cx=cv.getContext('2d');let W=0,H=0,cells=[];
+function sprite(sz,blur){const c=document.createElement('canvas'),p=sz+blur*4;c.width=c.height=p;const g=c.getContext('2d');g.filter=`blur(${blur}px)`;
+  const r=sz/2,m=p/2,gr=g.createRadialGradient(m,m,r*.1,m,m,r);gr.addColorStop(0,'#e0566a');gr.addColorStop(.35,'#b81a32');gr.addColorStop(.75,'#c4223b');gr.addColorStop(.9,'#e2475e');gr.addColorStop(1,'rgba(120,5,20,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(m,m,r,0,7);g.fill();return c}
+const SP=[sprite(60,0),sprite(90,3),sprite(140,8)];
+function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+size();addEventListener('resize',size);
+for(let i=0;i<22;i++){const z=i%3;cells.push({x:Math.random()*W,y:Math.random()*H,s:[.5,.8,1.1][z]*(.7+Math.random()*.6),z,a:Math.random()*6,va:(Math.random()-.5)*.004,vx:(Math.random()-.5)*.15,vy:-(.08+Math.random()*.22)*(z+1)*.6,o:[.22,.16,.1][z],sq:.45+Math.random()*.5})}
+function frame(){cx.clearRect(0,0,W,H);
+  for(const c of cells){if(!RM){c.x+=c.vx;c.y+=c.vy;c.a+=c.va}
+    const sp=SP[c.z],w=sp.width*c.s;if(c.y<-w)c.y=H+w;if(c.x<-w)c.x=W+w;if(c.x>W+w)c.x=-w;
+    cx.save();cx.globalAlpha=c.o;cx.translate(c.x,c.y);cx.rotate(c.a);cx.scale(1,c.sq);cx.drawImage(sp,-w/2,-w/2,w,w);cx.restore()}
+  if(!RM)requestAnimationFrame(frame)}
+frame();
+
+/* ---------- pages ---------- */
+function go(n){runId++;page=n;document.querySelectorAll('.scr').forEach((s,i)=>{s.classList.toggle('cur',i===n);s.classList.toggle('past',i<n);if(i===n)s.scrollTop=0});
+  $('back').hidden=n===0;[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===n));
+  if(n===2)openNet();if(n===3)split()}
+$('back').onclick=()=>go(Math.max(0,page-1));
+go(0);
+
+/* ---------- page 0: IV drip into a hand ---------- */
+const iv=$('iv'),ivb=$('ivblood'),L0=ivb.getTotalLength();let started=false;
+ivb.style.strokeDasharray=L0;ivb.style.strokeDashoffset=L0;
+function startIV(){if(started)return;started=true;iv.classList.add('go');$('s1p').textContent='الدم ينزل…';
+  const st=performance.now()+700,dur=RM?1:2600;
+  const step=n=>{const k=Math.min(1,Math.max(0,(n-st)/dur));ivb.style.strokeDashoffset=L0*(1-k);
+    if(k<1)requestAnimationFrame(step);else alive()};requestAnimationFrame(step)}
+function alive(){iv.classList.add('alive');let v=38;const bt=setInterval(()=>{v+=4;$('bpm').textContent=Math.min(v,72)+' bpm';if(v>=72)clearInterval(bt)},90);
+  setTimeout(()=>{$('s1p').textContent='رجع النبض';$('s1t').classList.add('show')},900)}
+iv.onclick=startIV;iv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();startIV()}};
+$('b0').onclick=()=>go(1);
+
+/* ---------- page 1: choose ---------- */
+const chips=T.map(t=>`<button class="chip" data-t="${t}" aria-pressed="false" aria-label="فصيلة ${t}"><span>${t}</span></button>`).join('');
+$('chips1').innerHTML=chips;$('chips2').innerHTML=chips;
+$('chips1').onclick=e=>{const k=e.target.closest('.chip');if(k){cur=k.dataset.t;go(2)}};
+$('b-dk').onclick=()=>{cur=null;go(2)};
+$('chips2').onclick=e=>{const k=e.target.closest('.chip');if(k){cur=k.dataset.t;select(cur)}};
+
+/* ---------- page 2: plumbing to 8 patients ---------- */
+const LEFT=['O-','A-','B-','AB-'],RIGHT=['O+','A+','B+','AB+'],ROWS=[215,305,395,485];
+const POS={};LEFT.forEach((t,i)=>POS[t]={side:-1,y:ROWS[i]});RIGHT.forEach((t,i)=>POS[t]={side:1,y:ROWS[i]});
+const fx=s=>200+s*110;
+const ECG='h14l3-6l4 12l4-24l5 27l3-9h16';
+const net=$('net');
+net.innerHTML=`
+<g transform="translate(200 24) scale(.62)">
+ <rect x="-60" y="-26" width="120" height="6" rx="3" fill="url(#pole)"/>
+ <use href="#bag"/><g clip-path="url(#bagclip)"><g id="nlvl" style="transform:translateY(20px)"><use href="#wave" class="wave"/></g></g>
+ <use href="#bagshape" fill="url(#gloss)"/>
+ <text id="bagt" x="0" y="84" text-anchor="middle" style="font:700 36px 'IBM Plex Sans Arabic',sans-serif;fill:#fff;direction:ltr;unicode-bidi:bidi-override"></text>
+</g>
+<rect x="190" y="116" width="20" height="40" rx="7" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+<rect x="192" y="144" width="16" height="10" rx="4" fill="#a3081f"/>
+<path class="ndrip" d="M200 121c0 0-3 5-3 7a3 3 0 0 0 6 0c0-2-3-7-3-7Z" fill="#e3183a" opacity="0"/>
+<path class="tb" d="M200 156V${ROWS[3]}"/>
+${T.map(t=>`<path class="tb" d="M200 ${POS[t].y}H${fx(POS[t].side)-POS[t].side*28}"/><circle cx="200" cy="${POS[t].y}" r="6" fill="#dfe3e8" opacity=".5"/>`).join('')}
+<g id="liq"></g>
+${T.map(t=>{const p=POS[t],x=fx(p.side),y=p.y;return `<g class="pt" id="pt-${t}">
+ <circle class="fig" cx="${x}" cy="${y-16}" r="12"/>
+ <path class="fig" d="M${x-22} ${y+18}Q${x-22} ${y-2} ${x} ${y-2}Q${x+22} ${y-2} ${x+22} ${y+18}Z"/>
+ <path class="flat" d="M${x-25} ${y+32}h50"/><path class="beat" d="M${x-25} ${y+32}${ECG}"/>
+ <text class="lab" x="${x+p.side*48}" y="${y+6}" text-anchor="middle">${t}</text></g>`}).join('')}`;
+const ndrip=net.querySelector('.ndrip');
+
+function openNet(){resetNet();
+  for(const c of document.querySelectorAll('#chips2 .chip'))c.setAttribute('aria-pressed',c.dataset.t===cur);
+  if(cur)select(cur);else{$('res').innerHTML='<p class="big">جرّب أي فصيلة</p><p class="soft">اضغط على أي قطرة فوق، وشوف الدم وين ينزل.</p>';$('b2').hidden=true}}
+function resetNet(){runId++;$('liq').innerHTML='';$('bagt').textContent='';ndrip.style.animation='none';ndrip.style.opacity=0;
+  $('nlvl').style.transition='none';$('nlvl').style.transform='translateY(20px)';for(const t of T)$('pt-'+t).classList.remove('on','off')}
+function pipe(d,parent){const g=document.createElementNS(NS,'g');g.innerHTML=`<path class="lq" d="${d}"/>`;parent.append(g);const p=g.firstChild,L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;return{g,p,L,d}}
+function fill(o,delay,dur,id,done){const st=performance.now()+delay;const step=n=>{if(id!==runId)return;const k=RM?1:Math.min(1,Math.max(0,(n-st)/dur)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;o.p.style.strokeDashoffset=o.L*(1-e);
+  if(k<1)requestAnimationFrame(step);else{const h=document.createElementNS(NS,'path');h.setAttribute('class','hl');h.setAttribute('d',o.d);o.g.append(h);done&&done()}};requestAnimationFrame(step)}
+
+function select(t){resetNet();cur=t;const id=runId;
+  for(const c of document.querySelectorAll('#chips2 .chip'))c.setAttribute('aria-pressed',c.dataset.t===t);
+  $('bagt').textContent=t;
+  requestAnimationFrame(()=>{$('nlvl').style.transition='transform 6s linear';$('nlvl').style.transform='translateY(46px)'});
+  ndrip.style.opacity=1;ndrip.style.animation='drip 1s cubic-bezier(.55,0,1,.45) infinite';
+  const to=G[t];for(const d of T)if(!to.includes(d))$('pt-'+d).classList.add('off');
+  $('res').innerHTML=`<p class="big">دمك ${b(t)} ${reach(to.length)}</p><p class="soft">${MSG[t]||'كل كيس دم ممكن يرجّع النبض لمريض ينتظره.'}</p><p class="note">وتقدر تستقبل من: ${recv(t).length===8?'كل الفصائل':recv(t).map(b).join(' · ')}</p>`;
+  $('b2').hidden=false;
+  const maxY=Math.max(...to.map(d=>POS[d].y)),main=pipe(`M200 156V${maxY}`,$('liq'));
+  const mainDur=RM?1:(maxY-156)*5.5;
+  fill(main,300,mainDur,id);
+  to.forEach(d=>{const p=POS[d],x=fx(p.side)-p.side*28,o=pipe(`M200 ${p.y}H${x}`,$('liq'));
+    const reachAt=300+mainDur*((p.y-156)/(maxY-156));fill(o,reachAt,650,id,()=>$('pt-'+d).classList.add('on'))});
+}
+$('b2').onclick=()=>go(3);
+
+/* ---------- page 3: separation ---------- */
+function split(){const bag=$('bag2'),parts=[...document.querySelectorAll('.part')],three=$('three'),id=runId;
+  bag.classList.remove('sep');parts.forEach(p=>p.classList.remove('in2'));three.classList.remove('in2');
+  setTimeout(()=>{if(id===runId)bag.classList.add('sep')},600);
+  parts.forEach((p,i)=>setTimeout(()=>{if(id===runId)p.classList.add('in2')},2600+i*450));
+  setTimeout(()=>{if(id===runId)three.classList.add('in2')},4200);
+  const txt=cur?`عرفت إن دمي ${cur} ${reach(G[cur].length).replace('يقدر','ممكن')}، وتبرع واحد ممكن يساعد لين ٣ مرضى 🩸 وانت، تعرف وين يوصل دمك؟ #نتكافل_24`:'تبرع واحد ممكن يساعد لين ٣ مرضى 🩸 تعرف وين يوصل دمك؟ #نتكافل_24';
+  $('acts3').innerHTML=`<a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">شارك قطرتك</a><button id="b-re">من البداية</button>`;
+  $('b-re').onclick=()=>{cur=null;go(1)}}
+}
+</script>
+</body>
+</html>
