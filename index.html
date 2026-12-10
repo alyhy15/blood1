@@ -337,7 +337,7 @@ function split(){const bag=$('bag2'),parts=[...document.querySelectorAll('.part'
   parts.forEach((p,i)=>setTimeout(()=>{if(id===runId)p.classList.add('in2')},2600+i*450));
   setTimeout(()=>{if(id===runId)three.classList.add('in2')},4200);
   const txt=cur?`عرفت إن دمي ${cur} ${reach(G[cur].length).replace('يقدر','ممكن')}، وتبرع واحد ممكن يساعد لين ٣ مرضى 🩸 وانت، تعرف وين يوصل دمك؟ #بادرت_فأحييت #نتكافل_24`:'تبرع واحد ممكن يساعد لين ٣ مرضى 🩸 تعرف وين يوصل دمك؟ #بادرت_فأحييت #نتكافل_24';
-  $('acts3').innerHTML=`<a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">شارك قطرتك</a><button id="b-re">من البداية</button><a class="btn" href="game/">جرّب لعبة أنقذ المريض</a>`;
+  $('acts3').innerHTML=`<a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">شارك قطرتك</a><button id="b-re">من البداية</button>`;
   $('b-re').onclick=()=>{cur=null;go(2)}}
 }
 </script>
