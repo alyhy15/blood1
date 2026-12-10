@@ -16,7 +16,7 @@
 :root{color-scheme:dark;--bg:#04042e;--card:rgba(12,12,110,.5);--ink:#fff;--soft:#c9cdf5;--red:#c8001f;--hot:#ff3b5c;--ecg:#5dffb0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
-body{color:var(--ink);font:16px/1.5 "Readex Pro",Tahoma,sans-serif;background:radial-gradient(80% 55% at 85% 0%,rgba(10,10,190,.6),transparent 70%),radial-gradient(70% 50% at 0% 100%,rgba(10,10,168,.45),transparent 70%),var(--bg)}
+body{-webkit-user-select:none;user-select:none;color:var(--ink);font:16px/1.5 "Readex Pro",Tahoma,sans-serif;background:radial-gradient(80% 55% at 85% 0%,rgba(10,10,190,.6),transparent 70%),radial-gradient(70% 50% at 0% 100%,rgba(10,10,168,.45),transparent 70%),var(--bg)}
 [hidden]{display:none!important}
 bdi{display:inline-block;direction:ltr;unicode-bidi:isolate-override;font-weight:700;white-space:nowrap}
 button{font:inherit;font-size:18px;min-height:52px;padding:10px 28px;border-radius:999px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.2);color:#fff;cursor:pointer}
@@ -49,7 +49,7 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
     <h1>أنقذ المريض</h1>
     <p class="soft" style="max-width:420px">كل مريض يحتاج فصيلة دم تناسبه. اختار الكيس الصح بأسرع ما تقدر قبل ما يخلص الوقت!</p>
     <div class="how"><span>٤٥ ثانية</span><span>كل إنقاذ = نقطة</span><span>الغلط ينقص ٣ ثواني</span></div>
-    <button class="pri" id="b-play">ابدأ</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="pri" id="b-play">ابدأ</button><button id="b-fs">ملء الشاشة</button></div>
     <div class="board" id="board1"></div>
   </div>
   <p class="note">حملة نتكافل 24 للتبرع بالدم · بادرت فأحييت</p>
@@ -84,6 +84,8 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
 .toast.ok{color:var(--ecg)}.toast.no{color:#ffb3c0}
 .bags{width:min(100%,640px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:auto}
 #s-game .pt{margin-top:auto}
+@media (hover:hover){.bag{cursor:pointer;transition:transform .18s}.bag:hover{transform:translateY(-8px) scale(1.04)}.bag:hover svg{filter:drop-shadow(0 0 22px rgba(255,59,92,.75))}}
+@media (min-width:1200px) and (min-height:700px){.hud{width:min(90vw,1100px)}.hud .sc{font-size:44px}.tm{font-size:30px}.bar{height:18px}.pt{width:min(60vw,760px)!important;padding:28px 32px 18px!important}.fig{width:160px!important;height:160px!important}.pt .type{font-size:120px!important}.pt .who{font-size:22px!important}.ecg{height:64px}.toast{font-size:26px!important;min-height:64px}.bags{width:min(90vw,1100px);gap:28px}.bag svg{max-width:220px!important}h1{font-size:72px}button{font-size:22px;min-height:60px}.soft{font-size:20px}.board{width:min(100%,480px)}.board li{font-size:20px}}
 @media (min-width:700px){.bag svg{max-width:170px}.pt{width:min(100%,560px);padding:20px 24px 14px}.fig{width:120px;height:120px}.pt .type{font-size:88px}.pt .who{font-size:17px}.toast{font-size:19px}.hud .sc{font-size:32px}}
 .bag{min-height:0;padding:0;border:0;background:none;border-radius:16px;display:flex;flex-direction:column;align-items:center;transition:transform .15s}
 .bag:active{transform:scale(.94)}
@@ -115,6 +117,11 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
 .save{display:flex;gap:8px;width:min(100%,380px)}
 .save input{flex:1;font:inherit;font-size:16px;min-height:50px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;padding:0 18px}
 .save button{padding:10px 20px}
+.save input{-webkit-user-select:text;user-select:text}
+.kb{width:min(100%,560px);display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.kb button{min-height:46px;padding:0;font-size:20px;border-radius:12px;border-width:1.5px;background:rgba(255,255,255,.08)}
+.kb button:hover{background:rgba(255,255,255,.2)}
+.kb .wide{grid-column:span 2;font-size:16px}
 </style>
 <section class="scr" id="s-end" hidden>
   <img class="tk" src="../assets/takaful-white.png" alt="شعار فريق تكافل صحار التطوعي">
@@ -129,6 +136,7 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
       <input id="nm" maxlength="20" placeholder="اكتب اسمك للوحة الأبطال" autocomplete="off">
       <button class="pri" type="submit">سجّل</button>
     </form>
+    <div class="kb" id="kb" hidden></div>
     <div class="board" id="board2"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
       <button class="pri" id="b-again">العب مرة ثانية</button>
@@ -222,15 +230,22 @@ function tick(n){
 function end(){
   running=false;lastScore=score;
   $('endN').textContent=score;$('endW').textContent=word(score);
-  $('nm').value='';$('saveF').hidden=score<1;board($('board2'));show('s-end');
+  $('nm').value='';$('saveF').hidden=score<1;$('kb').hidden=score<1||!FINE;board($('board2'));show('s-end');
   idle=setTimeout(()=>{show('s-start');board($('board1'))},45000);
 }
 $('saveF').onsubmit=e=>{
   e.preventDefault();if(saved)return;const n=$('nm').value.trim();if(!n)return;
   const t=top();t.push({n,s:lastScore});t.sort((a,b)=>b.s-a.s);
   try{localStorage.setItem(KEY,JSON.stringify(t.slice(0,5)))}catch(e){}
-  saved=true;$('saveF').hidden=true;board($('board2'));
+  saved=true;$('saveF').hidden=true;$('kb').hidden=true;board($('board2'));
 };
+const FINE=matchMedia('(pointer: fine)').matches;
+const KEYS='ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة ى أ إ'.split(' ');
+$('kb').innerHTML=KEYS.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')+'<button type="button" class="wide" data-k=" ">مسافة</button><button type="button" class="wide" data-k="del">حذف</button>';
+$('kb').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=$('nm');
+  if(k.dataset.k==='del')i.value=i.value.slice(0,-1);else if(i.value.length<20)i.value+=k.dataset.k;
+  clearTimeout(idle);idle=setTimeout(()=>{show('s-start');board($('board1'))},45000)};
+$('b-fs').onclick=()=>{const d=document;try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 $('b-play').onclick=start;$('b-again').onclick=start;
 $('b-home').onclick=()=>{clearTimeout(idle);board($('board1'));show('s-start')};
 }
