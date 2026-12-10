@@ -6,21 +6,22 @@
 <title>وين يوصل دمك؟</title>
 <meta name="claude:search" content="تجربة توعوية تفاعلية عن التبرع بالدم من عدة شاشات: كيس نقل دم معلّق يقطّر في يد مريض فيرجع نبضه، ثم اختيار فصيلة الدم، ثم شبكة أنابيب ينزل فيها الدم إلى المرضى المتوافقين، ثم انفصال الكيس إلى كريات حمراء وبلازما وصفائح. خلفية متحركة لكريات دم شفافة وألوان أحمر داكن.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: مؤثر وصادق، جمل قصيرة
    IDEA: رحلة كيس دم في غرفة نقل دم حقيقية
    PICTURE: سقاية دم تقطّر في يد، أنابيب ينزل فيها الدم للمرضى، كريات دم تسبح في الخلفية
-   COLOUR/TYPE: ليل أحمر داكن، أحمر دم، جلد دافئ، أخضر شاشة النبض؛ IBM Plex Sans Arabic
+   COLOUR/TYPE: هوية الحملة: كحلي وأزرق كهربائي، أحمر دم، أبيض؛ Readex Pro
    LAYOUT: شاشات كاملة، كل شاشة بروحها وتنتقل بحركة */
-:root{color-scheme:dark;--bg:#160205;--card:rgba(60,8,18,.72);--ink:#fff;--soft:#f5c6cf;--red:#d3102f;--hot:#ff3b5c;--plasma:#f2c14e;--ecg:#5dffb0}
+:root{color-scheme:dark;--bg:#04042e;--card:rgba(10,10,110,.55);--ink:#fff;--soft:#c9cdf5;--red:#c8001f;--hot:#ff3b5c;--plasma:#f2c14e;--ecg:#5dffb0}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
-body{color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+body{color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif}
 [hidden]{display:none!important}
 bdi{display:inline-block;direction:ltr;unicode-bidi:isolate-override;font-weight:700;white-space:nowrap}
 button,a.btn{font:inherit;font-size:17px;min-height:50px;padding:10px 26px;border-radius:999px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
-.pri{background:var(--red)!important;border-color:var(--red)!important;font-weight:700;box-shadow:0 8px 30px rgba(211,16,47,.5)}
+.pri{background:var(--red)!important;border-color:var(--red)!important;font-weight:700;box-shadow:0 8px 30px rgba(200,0,31,.55)}
+.tk{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:48px;z-index:3;pointer-events:none;transition:opacity .5s}.tk.hide{opacity:0}
 button:focus-visible,a:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
 h1{font-size:clamp(27px,7vw,40px);line-height:1.2;margin:0;text-wrap:balance;text-shadow:0 2px 20px rgba(0,0,0,.6)}
 p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacity:.75}
@@ -30,7 +31,8 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
 </head>
 <body>
 <canvas id="bgc" style="position:fixed;inset:0;width:100%;height:100%;z-index:0" aria-hidden="true"></canvas>
-<div style="position:fixed;inset:0;z-index:0;background:radial-gradient(90% 60% at 50% 30%,rgba(120,10,30,.25),rgba(10,0,3,.75) 80%)"></div>
+<div style="position:fixed;inset:0;z-index:0;background:radial-gradient(80% 55% at 85% 0%,rgba(10,10,190,.55),rgba(4,4,46,0) 70%),radial-gradient(70% 50% at 0% 100%,rgba(10,10,168,.45),rgba(4,4,46,0) 70%),linear-gradient(180deg,rgba(4,4,46,.2),rgba(4,4,46,.55))"></div>
+<img class="tk" id="tk" src="assets/takaful-white.png" alt="شعار فريق تكافل صحار التطوعي">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -63,7 +65,17 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
 .dots i.on{width:24px;background:var(--hot)}
 </style>
 <button class="back" id="back" hidden>→ رجوع</button>
-<div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+<div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+
+<style>
+.hero{width:min(88vw,420px);aspect-ratio:1;object-fit:cover;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
+</style>
+<section class="scr" id="si"><div class="in">
+  <img src="assets/takaful-white.png" alt="شعار فريق تكافل صحار التطوعي" style="width:92px">
+  <img class="hero" src="assets/badart.jpg" alt="بادرت.. فأحييت">
+  <p class="soft">حملة نتكافل 24 للتبرع بالدم</p>
+  <button class="pri" id="b-start">ابدأ الرحلة ←</button>
+</div></section>
 
 <style>
 .iv{width:min(100%,400px);height:min(60vh,520px);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -83,7 +95,7 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
 .iv.alive .ecg1{opacity:1;animation:ecg1 1.5s linear infinite}
 .iv.alive .flat1{opacity:0}
 @keyframes ecg1{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
-.bpm{font:700 15px "IBM Plex Sans Arabic",sans-serif;fill:#ff6b6b;transition:fill .8s}
+.bpm{font:700 15px "Readex Pro",sans-serif;fill:#ff6b6b;transition:fill .8s}
 .iv.alive .bpm{fill:var(--ecg)}
 .flowhl{stroke:#fff;stroke-opacity:.55;stroke-width:1.6;fill:none;stroke-dasharray:4 26;opacity:0}
 .iv.alive .flowhl{opacity:1;animation:hl 1s linear infinite}
@@ -102,8 +114,8 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
       <use href="#bag"/>
       <g clip-path="url(#bagclip)"><g id="ivlvl" style="transform:translateY(18px)"><use href="#wave" class="wave"/></g></g>
       <use href="#bagshape" fill="url(#gloss)"/>
-      <text x="0" y="62" text-anchor="middle" style="font:700 20px 'IBM Plex Sans Arabic',sans-serif;fill:#fff">450 ml</text>
-      <text x="0" y="88" text-anchor="middle" style="font:600 13px 'IBM Plex Sans Arabic',sans-serif;fill:#fff;opacity:.8">WHOLE BLOOD</text>
+      <text x="0" y="62" text-anchor="middle" style="font:700 20px 'Readex Pro',sans-serif;fill:#fff">450 ml</text>
+      <text x="0" y="88" text-anchor="middle" style="font:600 13px 'Readex Pro',sans-serif;fill:#fff;opacity:.8">WHOLE BLOOD</text>
     </g>
     <rect x="244" y="161" width="8" height="12" fill="rgba(255,255,255,.55)"/>
     <rect x="236" y="172" width="24" height="56" rx="8" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
@@ -131,7 +143,7 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
     </g>
     <g transform="translate(10 18)">
       <rect width="150" height="78" rx="12" fill="rgba(0,0,0,.55)" stroke="rgba(255,255,255,.15)"/>
-      <text x="12" y="22" style="font:600 12px 'IBM Plex Sans Arabic',sans-serif;fill:#aaa">PULSE</text>
+      <text x="12" y="22" style="font:600 12px 'Readex Pro',sans-serif;fill:#aaa">PULSE</text>
       <text class="bpm" x="138" y="22" text-anchor="end" id="bpm">--</text>
       <path class="flat1" d="M10 52h130" stroke="#ff6b6b" stroke-width="2" opacity=".7"/>
       <path class="ecg1" d="M10 52h28l5-8l5 16l6-36l7 40l5-12h14l5-8l5 16l6-36l7 40l5-12h32"/>
@@ -140,15 +152,15 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
   </div>
   <div class="s1t" id="s1t">
     <p id="s1p" style="font-weight:700;font-size:19px">اضغط على كيس الدم</p>
-    <h1 class="later">قطرة منك… رجّعت النبض لغيرك</h1>
-    <p class="later soft">كيس تبرعك حوالي 450 مل، ويقدر يفرق في حياة مريض ينتظره.</p>
+    <h1 class="later">بادرتَ… فأحييت</h1>
+    <p class="later soft">قطرة منك رجّعت النبض لغيرك. كيس تبرعك حوالي 450 مل، ويقدر يفرق في حياة مريض ينتظره.</p>
     <button class="later pri" id="b0">كمّل ←</button>
   </div>
 </div></section>
 
 <style>
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 12px;width:100%;max-width:360px;padding:10px 6px}
-.chip{justify-self:center;width:64px;height:64px;padding:0;min-height:0;border-radius:0 50% 50% 50%;transform:rotate(45deg);background:radial-gradient(circle at 35% 35%,rgba(255,90,116,.35),rgba(60,8,18,.85));border:2px solid rgba(255,255,255,.3);transition:background .3s,border-color .3s,box-shadow .3s,transform .3s}
+.chip{justify-self:center;width:64px;height:64px;padding:0;min-height:0;border-radius:0 50% 50% 50%;transform:rotate(45deg);background:radial-gradient(circle at 35% 35%,rgba(255,90,116,.35),rgba(10,10,90,.85));border:2px solid rgba(255,255,255,.3);transition:background .3s,border-color .3s,box-shadow .3s,transform .3s}
 .chip span{display:block;transform:rotate(-45deg);font-weight:700;font-size:18px;direction:ltr}
 .chip:hover{transform:rotate(45deg) scale(1.06)}
 .chip[aria-pressed=true]{background:radial-gradient(circle at 35% 35%,#ff5a74,#a3081f);border-color:#fff;box-shadow:0 0 26px rgba(255,59,92,.7)}
@@ -168,7 +180,7 @@ p{margin:0}.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft);opacit
 .lq{fill:none;stroke:#c40a26;stroke-width:5;stroke-linecap:round}
 .hl{fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:1.5;stroke-dasharray:4 24;animation:hl 1s linear infinite}
 .pt .fig{fill:#4b3a3e;transition:fill .7s}
-.pt .lab{fill:rgba(255,255,255,.45);font:700 17px "IBM Plex Sans Arabic",sans-serif;transition:fill .7s;direction:ltr;unicode-bidi:bidi-override}
+.pt .lab{fill:rgba(255,255,255,.45);font:700 17px "Readex Pro",sans-serif;transition:fill .7s;direction:ltr;unicode-bidi:bidi-override}
 .pt .flat{stroke:#ff6b6b;stroke-opacity:.5;stroke-width:1.6;fill:none}
 .pt .beat{stroke:var(--ecg);stroke-width:2;fill:none;opacity:0;stroke-dasharray:30 130;filter:drop-shadow(0 0 3px var(--ecg))}
 .pt.on .fig{fill:#f0cfc0}.pt.on .lab{fill:#fff}.pt.on .flat{opacity:0}
@@ -242,8 +254,8 @@ frame();
 
 /* ---------- pages ---------- */
 function go(n){runId++;page=n;document.querySelectorAll('.scr').forEach((s,i)=>{s.classList.toggle('cur',i===n);s.classList.toggle('past',i<n);if(i===n)s.scrollTop=0});
-  $('back').hidden=n===0;[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===n));
-  if(n===2)openNet();if(n===3)split()}
+  $('back').hidden=n===0;$('tk').classList.toggle('hide',n===0);[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===n));
+  if(n===3)openNet();if(n===4)split()}
 $('back').onclick=()=>go(Math.max(0,page-1));
 go(0);
 
@@ -257,13 +269,14 @@ function startIV(){if(started)return;started=true;iv.classList.add('go');$('s1p'
 function alive(){iv.classList.add('alive');let v=38;const bt=setInterval(()=>{v+=4;$('bpm').textContent=Math.min(v,72)+' bpm';if(v>=72)clearInterval(bt)},90);
   setTimeout(()=>{$('s1p').textContent='رجع النبض';$('s1t').classList.add('show')},900)}
 iv.onclick=startIV;iv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();startIV()}};
-$('b0').onclick=()=>go(1);
+$('b0').onclick=()=>go(2);
+$('b-start').onclick=()=>go(1);
 
 /* ---------- page 1: choose ---------- */
 const chips=T.map(t=>`<button class="chip" data-t="${t}" aria-pressed="false" aria-label="فصيلة ${t}"><span>${t}</span></button>`).join('');
 $('chips1').innerHTML=chips;$('chips2').innerHTML=chips;
-$('chips1').onclick=e=>{const k=e.target.closest('.chip');if(k){cur=k.dataset.t;go(2)}};
-$('b-dk').onclick=()=>{cur=null;go(2)};
+$('chips1').onclick=e=>{const k=e.target.closest('.chip');if(k){cur=k.dataset.t;go(3)}};
+$('b-dk').onclick=()=>{cur=null;go(3)};
 $('chips2').onclick=e=>{const k=e.target.closest('.chip');if(k){cur=k.dataset.t;select(cur)}};
 
 /* ---------- page 2: plumbing to 8 patients ---------- */
@@ -277,7 +290,7 @@ net.innerHTML=`
  <rect x="-60" y="-26" width="120" height="6" rx="3" fill="url(#pole)"/>
  <use href="#bag"/><g clip-path="url(#bagclip)"><g id="nlvl" style="transform:translateY(20px)"><use href="#wave" class="wave"/></g></g>
  <use href="#bagshape" fill="url(#gloss)"/>
- <text id="bagt" x="0" y="84" text-anchor="middle" style="font:700 36px 'IBM Plex Sans Arabic',sans-serif;fill:#fff;direction:ltr;unicode-bidi:bidi-override"></text>
+ <text id="bagt" x="0" y="84" text-anchor="middle" style="font:700 36px 'Readex Pro',sans-serif;fill:#fff;direction:ltr;unicode-bidi:bidi-override"></text>
 </g>
 <rect x="190" y="116" width="20" height="40" rx="7" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
 <rect x="192" y="144" width="16" height="10" rx="4" fill="#a3081f"/>
@@ -315,7 +328,7 @@ function select(t){resetNet();cur=t;const id=runId;
   to.forEach(d=>{const p=POS[d],x=fx(p.side)-p.side*28,o=pipe(`M200 ${p.y}H${x}`,$('liq'));
     const reachAt=300+mainDur*((p.y-156)/(maxY-156));fill(o,reachAt,650,id,()=>$('pt-'+d).classList.add('on'))});
 }
-$('b2').onclick=()=>go(3);
+$('b2').onclick=()=>go(4);
 
 /* ---------- page 3: separation ---------- */
 function split(){const bag=$('bag2'),parts=[...document.querySelectorAll('.part')],three=$('three'),id=runId;
@@ -323,9 +336,9 @@ function split(){const bag=$('bag2'),parts=[...document.querySelectorAll('.part'
   setTimeout(()=>{if(id===runId)bag.classList.add('sep')},600);
   parts.forEach((p,i)=>setTimeout(()=>{if(id===runId)p.classList.add('in2')},2600+i*450));
   setTimeout(()=>{if(id===runId)three.classList.add('in2')},4200);
-  const txt=cur?`عرفت إن دمي ${cur} ${reach(G[cur].length).replace('يقدر','ممكن')}، وتبرع واحد ممكن يساعد لين ٣ مرضى 🩸 وانت، تعرف وين يوصل دمك؟ #نتكافل_24`:'تبرع واحد ممكن يساعد لين ٣ مرضى 🩸 تعرف وين يوصل دمك؟ #نتكافل_24';
+  const txt=cur?`عرفت إن دمي ${cur} ${reach(G[cur].length).replace('يقدر','ممكن')}، وتبرع واحد ممكن يساعد لين ٣ مرضى 🩸 وانت، تعرف وين يوصل دمك؟ #بادرت_فأحييت #نتكافل_24`:'تبرع واحد ممكن يساعد لين ٣ مرضى 🩸 تعرف وين يوصل دمك؟ #بادرت_فأحييت #نتكافل_24';
   $('acts3').innerHTML=`<a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">شارك قطرتك</a><button id="b-re">من البداية</button>`;
-  $('b-re').onclick=()=>{cur=null;go(1)}}
+  $('b-re').onclick=()=>{cur=null;go(2)}}
 }
 </script>
 </body>
